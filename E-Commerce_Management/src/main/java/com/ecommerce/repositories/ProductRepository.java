@@ -1,0 +1,8 @@
+package com.ecommerce.repositories;
+
+import com.ecommerce.models.Product;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ProductRepository extends JpaRepository<Product, Long> {
+    // Add custom queries here if needed
+}

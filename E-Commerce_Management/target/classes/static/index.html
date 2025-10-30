@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>E-Commerce Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="icon" href="data:,">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+    
+    .top-nav { background: #1976d2; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .top-nav h1 { font-size: 1.5rem; margin: 0; }
+    .nav-right { display: flex; gap: 1rem; align-items: center; }
+    .role-badge { padding: 0.4rem 1rem; border-radius: 20px; font-weight: 600; font-size: 0.9rem; }
+    .role-customer { background: #4caf50; color: white; }
+    .role-seller { background: #ff9800; color: white; }
+    .role-admin { background: #f44336; color: white; }
+    
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    
+    .auth-container { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 2rem; }
+    .auth-card { background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 500px; width: 100%; padding: 2rem; }
+    .auth-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .auth-header h2 { margin: 0; font-size: 1.5rem; }
+    .toggle-btn { background: none; border: none; color: #1976d2; text-decoration: underline; cursor: pointer; }
+    
+    .dashboard-container { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+    .dashboard-header { margin-bottom: 2rem; }
+    .dashboard-title { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .product-card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+    .product-card h5 { margin-bottom: 0.5rem; color: #333; }
+    .product-price { font-size: 1.3rem; color: #4caf50; font-weight: 700; margin: 0.5rem 0; }
+    .product-stock { color: #666; font-size: 0.9rem; }
+    
+    .cart-sidebar { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); position: sticky; top: 2rem; }
+    .cart-item { padding: 0.75rem 0; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+    .cart-total { font-size: 1.3rem; font-weight: 700; margin: 1rem 0; }
+    
+    .custom-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid #e0e0e0; }
+    .custom-tab { padding: 0.75rem 1.5rem; background: none; border: none; cursor: pointer; font-size: 1rem; color: #666; border-bottom: 3px solid transparent; transition: all 0.3s; }
+    .custom-tab.active { color: #1976d2; border-bottom-color: #1976d2; font-weight: 600; }
+    .tab-content-item { display: none; }
+    .tab-content-item.active { display: block; }
+    
+    .btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; transition: all 0.3s; }
+    .btn-primary { background: #1976d2; color: white; }
+    .btn-primary:hover { background: #1565c0; }
+    .btn-success { background: #4caf50; color: white; }
+    .btn-success:hover { background: #45a049; }
+    .btn-danger { background: #f44336; color: white; }
+    .btn-danger:hover { background: #da190b; }
+    .btn-warning { background: #ff9800; color: white; }
+    .btn-warning:hover { background: #e68900; }
+    .btn-info { background: #2196f3; color: white; }
+    .btn-info:hover { background: #0b7dda; }
+    .btn-outline { background: white; border: 2px solid #1976d2; color: #1976d2; }
+    .btn-outline:hover { background: #1976d2; color: white; }
+    .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+    
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333; }
+    .form-control { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem; }
+    .form-control:focus { outline: none; border-color: #1976d2; }
+    
+    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
+    .card-header { font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e0e0e0; }
+    
+    .badge { padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+    .badge-pending { background: #ffc107; color: #000; }
+    .badge-approved { background: #4caf50; color: white; }
+    .badge-processing { background: #2196f3; color: white; }
+    .badge-shipped { background: #ff9800; color: white; }
+    .badge-delivered { background: #4caf50; color: white; }
+    
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 9999; }
+    .modal-overlay.show { display: flex; }
+    .modal-content { background: white; border-radius: 8px; padding: 2rem; max-width: 500px; width: 90%; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .modal-header { font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; }
+    .modal-body { margin-bottom: 1.5rem; }
+    .modal-footer { display: flex; gap: 1rem; justify-content: flex-end; }
+    
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    .stat-card h5 { margin: 0 0 0.5rem 0; font-size: 0.9rem; opacity: 0.9; }
+    .stat-card .stat-value { font-size: 2rem; font-weight: 700; }
+    
+    .output { background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-top: 1rem; font-family: monospace; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+    
+    .w-100 { width: 100%; }
+    .d-flex { display: flex; }
+    .justify-between { justify-content: space-between; }
+    .align-center { align-items: center; }
+    .mb-2 { margin-bottom: 1rem; }
+    .mt-2 { margin-top: 1rem; }
+    .gap-1 { gap: 0.5rem; }
+  </style>
+</head>
+<body>
+
+  <div id="navbar" style="display: none;">
+    <div class="top-nav">
+      <h1>🛒 E-Commerce Platform</h1>
+      <div class="nav-right">
+        <span id="roleIndicator"></span>
+        <span id="userEmail" style="font-size: 0.95rem;"></span>
+        <button id="cartBtn" class="btn btn-outline" style="display:none;">
+          Cart <span id="cartBadge" style="background:#f44336;color:white;padding:2px 8px;border-radius:50%;margin-left:5px;">0</span>
+        </button>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="paymentModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">Confirm Payment</div>
+      <div class="modal-body">
+        <p>Order Total: <strong>$<span id="modalOrderTotal">0.00</span></strong></p>
+        <p>Do you want to proceed with the payment?</p>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="paymentMethod" class="form-control">
+            <option value="card">Credit/Debit Card</option>
+            <option value="upi">UPI</option>
+            <option value="wallet">Wallet</option>
+            <option value="cod">Cash on Delivery</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closePaymentModal()">Cancel</button>
+        <button class="btn btn-success" onclick="confirmPayment()">Pay Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editUserModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">Edit User</div>
+      <div class="modal-body">
+        <form id="editUserForm">
+          <input type="hidden" id="editUserId">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="editUserName" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="editUserEmail" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="editUserPhone" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="editUserRole" class="form-control" required>
+              <option value="customer">Customer</option>
+              <option value="seller">Seller</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeEditUserModal()">Cancel</button>
+        <button class="btn btn-success" onclick="saveUserEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authSection" class="page-section active">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h2 id="authTitle">Login</h2>
+          <button class="toggle-btn" onclick="toggleAuthForm()">Register</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="loginEmail" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Login As</label>
+            <select id="loginRole" class="form-control" required>
+              <option value="">Select Role</option>
+              <option value="customer">Customer</option>
+              <option value="seller">Seller</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+
+        <form id="registerForm" style="display:none;">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="regEmail" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="regPassword" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="regFullName" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="regPhone" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="regRole" class="form-control" required>
+              <option value="">Select Role</option>
+              <option value="customer">Customer</option>
+              <option value="seller">Seller</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-success w-100">Register</button>
+        </form>
+
+        <div id="authOutput" class="output" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="customerSection" class="page-section">
+    <div class="dashboard-container">
+      <div class="dashboard-header">
+        <div class="dashboard-title">
+          <h2>Product Catalog</h2>
+          <span class="role-badge role-customer">Customer</span>
+        </div>
+        <button class="btn btn-outline" onclick="showMyOrders()">My Orders</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 350px; gap: 2rem;">
+        <div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+            <input type="text" id="searchProduct" class="form-control" placeholder="Search products..." onkeyup="filterProducts()">
+            <select id="categoryFilter" class="form-control" onchange="filterProducts()">
+              <option value="">All Categories</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Books">Books</option>
+            </select>
+          </div>
+          <div class="product-grid" id="productGrid"></div>
+        </div>
+
+        <div class="cart-sidebar">
+          <h4>Shopping Cart</h4>
+          <div id="cartItems" style="max-height: 400px; overflow-y: auto;">
+            <p style="color: #999;">Cart is empty</p>
+          </div>
+          <div class="cart-total">
+            Total: $<span id="cartTotal">0.00</span>
+          </div>
+          <button class="btn btn-success w-100" onclick="checkout()">Checkout & Pay</button>
+        </div>
+      </div>
+
+      <div id="myOrdersSection" style="display:none;" class="mt-2">
+        <div class="card">
+          <div class="card-header">My Order History</div>
+          <div id="ordersList"></div>
+        </div>
+      </div>
+
+      <div id="customerOutput" class="output" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div id="sellerSection" class="page-section">
+    <div class="dashboard-container">
+      <div class="dashboard-title">
+        <h2>Seller Dashboard</h2>
+        <span class="role-badge role-seller">Seller</span>
+      </div>
+
+      <div class="custom-tabs">
+        <button class="custom-tab active" onclick="switchTab('sellerProducts', 'seller')">Manage Products</button>
+        <button class="custom-tab" onclick="switchTab('sellerOrders', 'seller')">Manage Orders</button>
+        <button class="custom-tab" onclick="switchTab('sellerAnalytics', 'seller')">Analytics</button>
+      </div>
+
+      <div id="sellerProducts" class="tab-content-item active">
+        <button class="btn btn-primary mb-2" onclick="toggleProductForm()">Add New Product</button>
+        
+        <div id="productFormCard" class="card" style="display:none;">
+          <form id="sellerProductForm">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" id="sProdName" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Price</label>
+                <input type="number" step="0.01" id="sProdPrice" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Stock Quantity</label>
+                <input type="number" id="sProdStock" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Category</label>
+                <select id="sProdCategory" class="form-control" required>
+                  <option value="">Select</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Clothing">Clothing</option>
+                  <option value="Books">Books</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="sProdDesc" class="form-control" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success">Add Product</button>
+            <button type="button" class="btn btn-outline" onclick="toggleProductForm()">Cancel</button>
+          </form>
+        </div>
+
+        <div id="sellerProductsList"></div>
+      </div>
+
+      <div id="sellerOrders" class="tab-content-item">
+        <div id="sellerOrdersList"></div>
+      </div>
+
+      <div id="sellerAnalytics" class="tab-content-item">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h5>Total Products</h5>
+            <div class="stat-value" id="sellerProductCount">0</div>
+          </div>
+          <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <h5>Total Orders</h5>
+            <div class="stat-value" id="sellerOrderCount">0</div>
+          </div>
+          <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <h5>Total Revenue</h5>
+            <div class="stat-value" id="sellerRevenue">$0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sellerOutput" class="output" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div id="adminSection" class="page-section">
+    <div class="dashboard-container">
+      <div class="dashboard-title">
+        <h2>Admin Dashboard</h2>
+        <span class="role-badge role-admin">Admin</span>
+      </div>
+
+      <div class="custom-tabs">
+        <button class="custom-tab active" onclick="switchTab('adminUsers', 'admin')">Manage Users</button>
+        <button class="custom-tab" onclick="switchTab('adminProducts', 'admin')">Manage Products</button>
+        <button class="custom-tab" onclick="switchTab('adminOrders', 'admin')">Monitor Orders</button>
+        <button class="custom-tab" onclick="switchTab('adminReports', 'admin')">Analytics</button>
+      </div>
+
+      <div id="adminUsers" class="tab-content-item active">
+        <div id="adminUsersList"></div>
+      </div>
+
+      <div id="adminProducts" class="tab-content-item">
+        <div id="adminProductsList"></div>
+      </div>
+
+      <div id="adminOrders" class="tab-content-item">
+        <div id="adminOrdersList"></div>
+      </div>
+
+      <div id="adminReports" class="tab-content-item">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h5>Total Users</h5>
+            <div class="stat-value" id="adminTotalUsers">0</div>
+          </div>
+          <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <h5>Total Products</h5>
+            <div class="stat-value" id="adminTotalProducts">0</div>
+          </div>
+          <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <h5>Total Orders</h5>
+            <div class="stat-value" id="adminTotalOrders">0</div>
+          </div>
+          <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <h5>Total Revenue</h5>
+            <div class="stat-value" id="adminTotalRevenue">$0</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">Add Analytics Data</div>
+          <form id="adminAnalyticsForm">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Metric Name</label>
+                <input type="text" id="aMetricName" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Value</label>
+                <input type="number" step="0.01" id="aMetricValue" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Recorded At</label>
+                <input type="datetime-local" id="aRecordedAt" class="form-control" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Data</button>
+          </form>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">Analytics History</div>
+          <div id="adminAnalyticsList"></div>
+        </div>
+      </div>
+
+      <div id="adminOutput" class="output" style="display:none;"></div>
+    </div>
+  </div>
+
+<script>
+const baseUrl = 'http://localhost:8080';
+let token = null;
+let currentUser = null;
+let currentUserId = null;
+let cart = [];
+let allProducts = []; // Used by admin
+let allUsers = [];
+
+// ========== UTILITY ==========
+function showOutput(id, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = typeof text === 'string' ? text : JSON.stringify(text, null, 2);
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 5000);
+}
+
+async function apiCall(url, options = {}) {
+  if (token) {
+    options.headers = options.headers || {};
+    options.headers['Authorization'] = `Bearer ${token}`;
+  }
+  const response = await fetch(url, options);
+  const text = await response.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = { message: text }; }
+  if (!response.ok) throw new Error(data.message || text);
+  return data;
+}
+
+// ========== AUTH ==========
+function toggleAuthForm() {
+  const login = document.getElementById('loginForm');
+  const register = document.getElementById('registerForm');
+  const isLogin = login.style.display !== 'none';
+  login.style.display = isLogin ? 'none' : 'block';
+  register.style.display = isLogin ? 'block' : 'none';
+  document.getElementById('authTitle').textContent = isLogin ? 'Register' : 'Login';
+  document.querySelector('.toggle-btn').textContent = isLogin ? 'Login' : 'Register';
+  document.getElementById('authOutput').style.display = 'none';
+}
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = {
+    email: e.target.regEmail.value.trim(),
+    password: e.target.regPassword.value.trim(),
+    fullName: e.target.regFullName.value.trim(),
+    phone: e.target.regPhone.value.trim(),
+    role: e.target.regRole.value
+  };
+
+  if (!data.role) {
+    showOutput('authOutput', 'Please select a role for registration.');
+    return;
+  }
+
+  try {
+    await apiCall(`${baseUrl}/api/users/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    
+    showOutput('authOutput', 'Registration successful! Please login.');
+    toggleAuthForm();
+  } catch (err) {
+showOutput('authOutput', 'Registration Error: ' + err.message);  }
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = {
+    email: e.target.loginEmail.value.trim(),
+    password: e.target.loginPassword.value.trim()
+  };
+  const selectedRole = document.getElementById('loginRole').value;
+
+  if (!selectedRole) {
+    showOutput('authOutput', 'Please select a role to login.');
+    return;
+  }
+
+  try {
+    const response = await fetch(`${baseUrl}/api/users/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const text = await response.text();
+    
+    if (!response.ok) {
+      throw new Error(text);
+    }
+
+    let resData;
+    try {
+      resData = JSON.parse(text);
+    } catch {
+      throw new Error('Invalid response from server');
+    }
+
+    // Verify the role matches
+    if (resData.role !== selectedRole) {
+      throw new Error(`You are registered as ${resData.role}, not ${selectedRole}. Please select the correct role.`);
+    }
+
+    token = 'user-authenticated';
+    currentUser = { 
+      id: resData.id,
+      email: resData.email, 
+      role: selectedRole,
+      fullName: resData.fullName
+    };
+    currentUserId = resData.id;
+    
+    document.getElementById('authSection').classList.remove('active');
+    document.getElementById('navbar').style.display = 'block';
+    updateRoleIndicator();
+    showDashboard();
+  } catch (err) {
+    showOutput('authOutput', 'Login Error: ' + err.message);
+  }
+});
+
+function updateRoleIndicator() {
+  let badgeClass = 'role-badge ';
+  let roleText = '';
+  if (currentUser.role === 'admin') { badgeClass += 'role-admin'; roleText = 'ADMIN'; }
+  else if (currentUser.role === 'seller') { badgeClass += 'role-seller'; roleText = 'SELLER'; }
+  else { badgeClass += 'role-customer'; roleText = 'CUSTOMER'; }
+  document.getElementById('roleIndicator').innerHTML = `<span class="${badgeClass}">${roleText}</span>`;
+  document.getElementById('userEmail').textContent = currentUser.email;
+}
+
+function showDashboard() {
+  if (currentUser.role === 'customer') {
+    document.getElementById('customerSection').classList.add('active');
+    document.getElementById('cartBtn').style.display = 'block';
+    loadCustomer();
+  } else if (currentUser.role === 'seller') {
+    document.getElementById('sellerSection').classList.add('active');
+    loadSeller();
+    startSellerAnalyticsRefresh();
+  } else if (currentUser.role === 'admin') {
+    document.getElementById('adminSection').classList.add('active');
+    loadAdmin();
+    startAdminAnalyticsRefresh();
+  }
+}
+
+function logout() {
+  token = null;
+  currentUser = null;
+  currentUserId = null;
+  cart = [];
+  allProducts = [];
+  allUsers = [];
+  stopAnalyticsRefresh();
+  document.getElementById('navbar').style.display = 'none';
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('authSection').classList.add('active');
+  document.getElementById('loginForm').reset();
+  document.getElementById('cartBtn').style.display = 'none';
+}
+
+// ========== CUSTOMER ==========
+let customerProductsCache = []; // Cache for filtering
+
+async function loadCustomer() {
+  try {
+    const products = await apiCall(`${baseUrl}/api/products`);
+    // Filter products that are approved
+    customerProductsCache = products.filter(p => p.approved !== false);
+    displayProducts(customerProductsCache);
+  } catch (err) {
+    showOutput('customerOutput', 'Error loading products: ' + err.message);
+  }
+}
+
+function displayProducts(products) {
+  const html = products.map(p => `
+    <div class="product-card">
+      <h5>${p.name}</h5>
+      <p style="color:#666;font-size:0.9rem;">${p.description || ''}</p>
+      <div class="product-price">$${p.price}</div>
+      <div class="product-stock">Stock: ${p.stockQuantity}</div>
+      <span style="background:#e0e0e0;padding:4px 8px;border-radius:4px;font-size:0.85rem;">${p.category}</span>
+      <div style="margin-top:1rem;display:flex;gap:0.5rem;">
+        <input type="number" id="qty-${p.id}" value="1" min="1" max="${p.stockQuantity}" style="width:60px;padding:0.5rem;border:1px solid #ddd;border-radius:4px;">
+        <button class="btn btn-primary" onclick="addToCart(${p.id}, '${p.name}', ${p.price})">Add to Cart</button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('productGrid').innerHTML = html || '<p>No approved products available</p>';
+}
+
+function filterProducts() {
+  const search = document.getElementById('searchProduct').value.toLowerCase();
+  const category = document.getElementById('categoryFilter').value;
+  
+  // Use the cache instead of re-fetching
+  const filtered = customerProductsCache.filter(p => {
+    const matchSearch = p.name.toLowerCase().includes(search);
+    const matchCategory = !category || p.category === category;
+    return matchSearch && matchCategory;
+  });
+  
+  displayProducts(filtered);
+}
+
+function addToCart(id, name, price) {
+  const qtyInput = document.getElementById(`qty-${id}`);
+  if (!qtyInput) return;
+  const qty = parseInt(qtyInput.value);
+  const existing = cart.find(item => item.id === id);
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    cart.push({ id, name, price, qty });
+  }
+  updateCart();
+  showOutput('customerOutput', `Added ${qty}x ${name} to cart`);
+}
+
+function updateCart() {
+  const display = document.getElementById('cartItems');
+  const badge = document.getElementById('cartBadge');
+  const total = document.getElementById('cartTotal');
+  
+  if (cart.length === 0) {
+    display.innerHTML = '<p style="color:#999;">Cart is empty</p>';
+    badge.textContent = '0';
+    total.textContent = '0.00';
+    return;
+  }
+  
+  const html = cart.map(item => `
+    <div class="cart-item">
+      <div>
+        <strong>${item.name}</strong><br>
+        <small>$${item.price} x ${item.qty}</small>
+      </div>
+      <div>
+        <strong>$${(item.price * item.qty).toFixed(2)}</strong>
+        <button onclick="removeFromCart(${item.id})" style="border:none;background:#f44336;color:white;padding:4px 8px;border-radius:4px;margin-left:8px;cursor:pointer;">×</button>
+      </div>
+    </div>
+  `).join('');
+  
+  display.innerHTML = html;
+  badge.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+  total.textContent = cart.reduce((sum, item) => sum + (item.price * item.qty), 0).toFixed(2);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(item => item.id !== id);
+  updateCart();
+}
+
+function checkout() {
+  if (cart.length === 0) {
+    alert('Cart is empty!');
+    return;
+  }
+  
+  const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0).toFixed(2);
+  document.getElementById('modalOrderTotal').textContent = total;
+  document.getElementById('paymentModal').classList.add('show');
+}
+
+function closePaymentModal() {
+  document.getElementById('paymentModal').classList.remove('show');
+}
+
+async function confirmPayment() {
+  const paymentMethod = document.getElementById('paymentMethod').value;
+  const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  
+  try {
+    const orderData = {
+      userId: currentUserId, // This is the CUSTOMER's ID
+      productInfo: cart.map(i => `${i.name} (${i.qty})`).join(', '),
+      status: 'Processing',
+      orderDate: new Date().toISOString().replace('Z', ''),
+      totalAmount: totalAmount
+    };
+    
+    const order = await apiCall(`${baseUrl}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(orderData)
+    });
+    
+    const paymentData = {
+      orderId: order.id,
+      paymentMethod: paymentMethod,
+      amount: totalAmount,
+      status: 'Completed',
+      paymentDate: new Date().toISOString().replace('Z', '')
+    };
+    
+    await apiCall(`${baseUrl}/api/payments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(paymentData)
+    });
+    
+    closePaymentModal();
+    showOutput('customerOutput', `✅ Payment successful! Order ID: ${order.id}\nAmount: $${totalAmount.toFixed(2)}\nPayment Method: ${paymentMethod}`);
+    cart = [];
+    updateCart();
+  } catch (err) {
+    closePaymentModal();
+    showOutput('customerOutput', 'Payment error: ' + err.message);
+  }
+}
+
+async function showMyOrders() {
+  document.getElementById('myOrdersSection').style.display = 'block';
+  try {
+    // This call is correct, as the order's userId is the customer's ID
+    const orders = await apiCall(`${baseUrl}/api/orders/user/${currentUserId}`);
+    const html = orders.map(o => `
+      <div class="card">
+        <h6>Order #${o.id}</h6>
+        <p>${o.productInfo}</p>
+        <p><strong>Total: $${(o.totalAmount || 0).toFixed(2)}</strong></p>
+        <span class="badge badge-${o.status.toLowerCase()}">${o.status}</span>
+        <small style="color:#666;display:block;margin-top:0.5rem;">${new Date(o.orderDate).toLocaleString()}</small>
+      </div>
+    `).join('');
+    document.getElementById('ordersList').innerHTML = html || '<p>No orders found</p>';
+  } catch (err) {
+    document.getElementById('ordersList').innerHTML = '<p>Error loading orders</p>';
+  }
+}
+
+// ========== SELLER ==========
+let sellerAnalyticsInterval = null;
+let sellerProductsCache = []; // Cache for seller's products
+
+function startSellerAnalyticsRefresh() {
+  loadSellerAnalytics();
+  sellerAnalyticsInterval = setInterval(loadSellerAnalytics, 10000);
+}
+
+function stopAnalyticsRefresh() {
+  if (sellerAnalyticsInterval) {
+    clearInterval(sellerAnalyticsInterval);
+    sellerAnalyticsInterval = null;
+  }
+  if (adminAnalyticsInterval) {
+    clearInterval(adminAnalyticsInterval);
+    adminAnalyticsInterval = null;
+  }
+}
+
+function toggleProductForm() {
+  const form = document.getElementById('productFormCard');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+document.getElementById('sellerProductForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = {
+    name: e.target.sProdName.value.trim(),
+    description: e.target.sProdDesc.value.trim(),
+    price: parseFloat(e.target.sProdPrice.value),
+    stockQuantity: parseInt(e.target.sProdStock.value),
+    category: e.target.sProdCategory.value,
+    approved: false,
+    userId: currentUserId // <-- This frontend sends the seller's ID
+  };
+  
+  try {
+    await apiCall(`${baseUrl}/api/products`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    showOutput('sellerOutput', '✅ Product added! Waiting for admin approval.');
+    toggleProductForm();
+    e.target.reset();
+    loadSellerProducts(); // Refresh seller's products
+    loadSellerAnalytics();
+  } catch (err) {
+    showOutput('sellerOutput', 'Error: ' + err.message);
+  }
+});
+
+async function loadSeller() {
+  loadSellerProducts();
+  loadSellerOrders();
+  loadSellerAnalytics();
+}
+
+// 🚩 MODIFIED SELLER FUNCTION
+async function loadSellerProducts() {
+  try {
+    const products = await apiCall(`${baseUrl}/api/products`);
+    // Filter products to show only those by the current seller
+    // **ASSUMPTION**: Product object 'p' has a 'userId' field matching the seller's ID
+    sellerProductsCache = products.filter(p => p.userId === currentUserId); 
+    
+    const html = sellerProductsCache.map(p => `
+      <div class="card">
+        <div class="d-flex justify-between align-center">
+          <div>
+            <h5>${p.name}</h5>
+            <p style="color:#666;margin:0.5rem 0;">${p.description}</p>
+            <small>Price: $${p.price} | Stock: ${p.stockQuantity} | ${p.category}</small>
+            <br>
+            <span class="badge badge-${p.approved === false ? 'pending' : 'approved'}" style="margin-top:0.5rem;">
+              ${p.approved === false ? 'Pending Approval' : 'Approved'}
+            </span>
+          </div>
+          <div>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('sellerProductsList').innerHTML = html || '<p>No products found for this account.</p>';
+  } catch (err) {
+    sellerProductsCache = [];
+    showOutput('sellerOutput', 'Error loading products: ' + err.message);
+  }
+}
+
+// 🚩 MODIFIED SELLER FUNCTION
+async function loadSellerOrders() {
+  try {
+    // 1. Get all orders (like admin)
+    const allOrders = await apiCall(`${baseUrl}/api/orders`);
+    
+    // 2. Get this seller's product names from the cache (or re-fetch if empty)
+    if (sellerProductsCache.length === 0) {
+      await loadSellerProducts();
+    }
+    const myProductNames = sellerProductsCache.map(p => p.name.toLowerCase());
+    
+    // 3. Filter orders based on product names
+    const myOrders = allOrders.filter(order => {
+      if (!order.productInfo) return false;
+      const orderProductNames = order.productInfo.toLowerCase();
+      // Check if any of my product names are in the order's productInfo string
+      return myProductNames.some(myProdName => orderProductNames.includes(myProdName));
+    });
+
+    // 4. Display filtered orders
+    const html = myOrders.map(o => `
+      <div class="card">
+        <h6>Order #${o.id}</h6>
+        <p>${o.productInfo}</p>
+        <p><strong>Amount: $${(o.totalAmount || 0).toFixed(2)}</strong></p>
+        <div class="d-flex align-center gap-1">
+          <span class="badge badge-${o.status.toLowerCase()}">${o.status}</span>
+          <select class="form-control" style="width:150px;" onchange="changeOrderStatus(${o.id}, this.value)">
+            <option value="">Change Status</option>
+            <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+            <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+            <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+          </select>
+        </div>
+        <small style="color:#666;display:block;margin-top:0.5rem;">${new Date(o.orderDate).toLocaleString()}</small>
+      </div>
+    `).join('');
+    document.getElementById('sellerOrdersList').innerHTML = html || '<p>No orders found containing your products.</p>';
+  } catch (err) {
+    document.getElementById('sellerOrdersList').innerHTML = '<p>Error loading orders: ' + err.message + '</p>';
+  }
+}
+
+// 🚩 MODIFIED SELLER FUNCTION
+async function loadSellerAnalytics() {
+  try {
+    // 1. Get all orders
+    const allOrders = await apiCall(`${baseUrl}/api/orders`);
+    
+    // 2. Use seller product cache (or re-fetch if empty)
+    if (sellerProductsCache.length === 0) {
+      await loadSellerProducts();
+    }
+    
+    // 3. Filter orders
+    const myProductNames = sellerProductsCache.map(p => p.name.toLowerCase());
+    const myOrders = allOrders.filter(order => {
+      if (!order.productInfo) return false;
+      const orderProductNames = order.productInfo.toLowerCase();
+      return myProductNames.some(myProdName => orderProductNames.includes(myProdName));
+    });
+
+    // 4. Calculate total revenue just from those orders
+    const totalRevenue = myOrders.reduce((sum, order) => {
+      return sum + (parseFloat(order.totalAmount) || 0);
+    }, 0);
+    
+    document.getElementById('sellerProductCount').textContent = sellerProductsCache.length;
+    document.getElementById('sellerOrderCount').textContent = myOrders.length;
+    document.getElementById('sellerRevenue').textContent = '$' + totalRevenue.toFixed(2);
+  } catch (err) {
+    console.error('Error loading seller analytics:', err);
+  }
+}
+
+async function changeOrderStatus(orderId, newStatus) {
+  if (!newStatus) return;
+  try {
+    await apiCall(`${baseUrl}/api/orders/${orderId}/status?status=${encodeURIComponent(newStatus)}`, {
+      method: 'PUT'
+    });
+    showOutput('sellerOutput', `✅ Order #${orderId} status updated to ${newStatus}`);
+    loadSellerOrders(); // Refresh seller's orders
+  } catch (err) {
+    showOutput('sellerOutput', 'Error updating order status: ' + err.message);
+  }
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Delete this product from database?')) return;
+  try {
+    await apiCall(`${baseUrl}/api/products/${id}`, { method: 'DELETE' });
+    showOutput('sellerOutput', '✅ Product deleted from database');
+    loadSellerProducts(); // Refresh seller products
+    loadSellerAnalytics(); // Refresh seller analytics
+    
+    // Also refresh admin if admin is logged in (though this is unlikely)
+    if (currentUser && currentUser.role === 'admin') {
+      loadAdminProducts();
+      loadAdminAnalytics();
+    }
+  } catch (err) {
+    showOutput('sellerOutput', 'Error: ' + err.message);
+  }
+}
+
+// ========== ADMIN ==========
+let adminAnalyticsInterval = null;
+
+function startAdminAnalyticsRefresh() {
+  loadAdminAnalytics();
+  adminAnalyticsInterval = setInterval(loadAdminAnalytics, 10000);
+}
+
+async function loadAdmin() {
+  await loadAdminUsers();
+  loadAdminProducts();
+  loadAdminOrders();
+  loadAdminAnalytics();
+  loadAdminAnalyticsList();
+}
+
+async function loadAdminUsers() {
+  try {
+    const users = await apiCall(`${baseUrl}/api/users`);
+    allUsers = Array.isArray(users) ? users : [];
+  } catch (err) {
+    allUsers = [];
+    showOutput('adminOutput', 'Error loading users: ' + err.message);
+  }
+  
+  const html = allUsers.map(u => `
+    <div class="card">
+      <div class="d-flex justify-between align-center">
+        <div>
+          <h5>${u.fullName || 'User ' + u.id}</h5>
+          <p style="margin:0.5rem 0;">${u.email}</p>
+          <span class="role-badge role-${u.role}">${(u.role || 'customer').toUpperCase()}</span>
+        </div>
+        <div class="d-flex gap-1">
+          <button class="btn btn-warning btn-sm" onclick="openEditUserModal(${u.id}, '${u.fullName}', '${u.email}', '${u.phone || ''}', '${u.role}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('adminUsersList').innerHTML = html || '<p>No users found</p>';
+}
+
+function openEditUserModal(id, name, email, phone, role) {
+  document.getElementById('editUserId').value = id;
+  document.getElementById('editUserName').value = name;
+  document.getElementById('editUserEmail').value = email;
+  document.getElementById('editUserPhone').value = phone;
+  document.getElementById('editUserRole').value = role;
+  document.getElementById('editUserModal').classList.add('show');
+}
+
+function closeEditUserModal() {
+  document.getElementById('editUserModal').classList.remove('show');
+}
+
+async function saveUserEdit() {
+  const userId = document.getElementById('editUserId').value;
+  const data = {
+    fullName: document.getElementById('editUserName').value,
+    email: document.getElementById('editUserEmail').value,
+    phone: document.getElementById('editUserPhone').value,
+    role: document.getElementById('editUserRole').value
+  };
+  
+  try {
+    await apiCall(`${baseUrl}/api/users/${userId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    showOutput('adminOutput', '✅ User updated successfully!');
+    closeEditUserModal();
+    loadAdminUsers();
+  } catch (err) {
+    showOutput('adminOutput', 'Error updating user: ' + err.message);
+  }
+}
+
+async function deleteUser(userId) {
+  if (!confirm('Are you sure you want to delete this user?')) return;
+  
+  try {
+    await apiCall(`${baseUrl}/api/users/${userId}`, {
+      method: 'DELETE'
+    });
+    showOutput('adminOutput', '✅ User deleted successfully!');
+    loadAdminUsers();
+    loadAdminAnalytics();
+  } catch (err) { 
+    showOutput('adminOutput', 'Error deleting user: ' + err.message);
+  }
+}
+
+async function loadAdminProducts() {
+  try {
+    const products = await apiCall(`${baseUrl}/api/products`);
+    allProducts = Array.isArray(products) ? products : []; // Store globally for approveProduct
+
+    const html = allProducts.map(p => `
+      <div class="card">
+        <div class="d-flex justify-between align-center">
+          <div>
+            <h5>${p.name}</h5>
+            <p style="color:#666;margin:0.5rem 0;">${p.description}</p>
+            <small>Price: $${p.price} | Stock: ${p.stockQuantity} | ${p.category} | SellerID: ${p.userId || 'N/A'}</small>
+            <br>
+            <span class="badge badge-${p.approved === false ? 'pending' : 'approved'}" style="margin-top:0.5rem;">
+              ${p.approved === false ? 'Pending Approval' : 'Approved'}
+            </span>
+          </div>
+          <div class="d-flex gap-1">
+            ${p.approved === false ? 
+              `<button class="btn btn-success btn-sm" onclick="approveProduct(${p.id}, true)">Approve</button>` : 
+              `<button class="btn btn-info btn-sm" onclick="approveProduct(${p.id}, false)">Unapprove</button>`
+            }
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Remove</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('adminProductsList').innerHTML = html || '<p>No products in database</p>';
+  } catch (err) {
+    document.getElementById('adminProductsList').innerHTML = '<p>Error loading products</p>';
+  }
+}
+
+async function approveProduct(productId, approveStatus) {
+  try {
+    const product = allProducts.find(p => p.id === productId);
+    if (!product) {
+      showOutput('adminOutput', 'Product not found locally.');
+      return;
+    }
+
+    const updatedProduct = {
+      name: product.name,
+      description: product.description,
+      price: product.price,
+      stockQuantity: product.stockQuantity,
+      category: product.category,
+      approved: approveStatus,
+      userId: product.userId // Ensure userId is preserved
+    };
+    
+    await apiCall(`${baseUrl}/api/products/${productId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updatedProduct)
+    });
+    
+    showOutput('adminOutput', `✅ Product ${approveStatus ? 'approved' : 'unapproved'} successfully!`);
+    loadAdminProducts(); // Refresh list to see the change
+  } catch (err) {
+    showOutput('adminOutput', 'Error: ' + err.message);
+  }
+}
+
+async function loadAdminOrders() {
+  try {
+    const orders = await apiCall(`${baseUrl}/api/orders`);
+    
+    const html = orders.map(o => `
+      <div class="card">
+        <h6>Order #${o.id}</h6>
+        <p>${o.productInfo}</p>
+        <p><strong>Amount: $${(o.totalAmount || 0).toFixed(2)}</strong></p>
+        <div class="d-flex align-center gap-1">
+          <span class="badge badge-${o.status.toLowerCase()}">${o.status}</span>
+          <select class="form-control" style="width:150px;" onchange="changeOrderStatusAdmin(${o.id}, this.value)">
+            <option value="">Change Status</option>
+            <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+            <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+            <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+          </select>
+        </div>
+        <small style="color:#666;display:block;margin-top:0.5rem;">${new Date(o.orderDate).toLocaleString()}</small>
+      </div>
+    `).join('');
+    document.getElementById('adminOrdersList').innerHTML = html || '<p>No orders in database</p>';
+  } catch (err) {
+    document.getElementById('adminOrdersList').innerHTML = '<p>Error loading orders: ' + err.message + '</p>';
+  }
+}
+
+async function changeOrderStatusAdmin(orderId, newStatus) {
+  if (!newStatus) return;
+  try {
+    await apiCall(`${baseUrl}/api/orders/${orderId}/status?status=${encodeURIComponent(newStatus)}`, {
+      method: 'PUT'
+    });
+    showOutput('adminOutput', `✅ Order #${orderId} status updated to ${newStatus}`);
+    loadAdminOrders();
+  } catch (err) {
+    showOutput('adminOutput', 'Error updating order status: ' + err.message);
+  }
+}
+
+async function loadAdminAnalytics() {
+  try {
+    const products = await apiCall(`${baseUrl}/api/products`);
+    const orders = await apiCall(`${baseUrl}/api/orders`);
+    
+    const totalRevenue = orders.reduce((sum, order) => {
+      return sum + (parseFloat(order.totalAmount) || 0);
+    }, 0);
+    
+    document.getElementById('adminTotalUsers').textContent = allUsers.length;
+    document.getElementById('adminTotalProducts').textContent = products.length;
+    document.getElementById('adminTotalOrders').textContent = orders.length;
+    document.getElementById('adminTotalRevenue').textContent = '$' + totalRevenue.toFixed(2);
+  } catch (err) {
+    console.error('Error loading admin analytics:', err);
+  }
+}
+
+async function loadAdminAnalyticsList() {
+  document.getElementById('adminAnalyticsList').innerHTML = '<p>No analytics data available</p>';
+}
+
+async function loadAdminAnalyticsList() {
+  try {
+    // 1. Call the GET endpoint to fetch all analytics data
+    const analyticsData = await apiCall(`${baseUrl}/api/analytics`);
+
+    // 2. Check if data is empty
+    if (!analyticsData || analyticsData.length === 0) {
+      document.getElementById('adminAnalyticsList').innerHTML = '<p>No analytics data available</p>';
+      return;
+    }
+
+    // 3. Map the data to HTML cards (adjust as needed)
+    const html = analyticsData.map(item => `
+      <div class="card">
+        <div class="d-flex justify-between align-center">
+            <div>
+                <h5 style="color: #1976d2; margin-bottom: 0.5rem;">${item.metricName}</h5>
+                <p style="font-size: 1.4rem; font-weight: 700; color: #333; margin: 0;">${item.metricValue}</p>
+                <small style="color:#666; display:block; margin-top: 0.5rem;">
+                  ID: ${item.id} | Recorded: ${new Date(item.recordedAt).toLocaleString()}
+                </small>
+            </div>
+        </div>
+      </div>
+    `).join('');
+
+    // 4. Display the HTML
+    document.getElementById('adminAnalyticsList').innerHTML = html;
+
+  } catch (err) {
+    document.getElementById('adminAnalyticsList').innerHTML = `<p style="color: red;">Error loading analytics data: ${err.message}</p>`;
+    console.error('Error loading analytics list:', err);
+  }
+}
+
+document.getElementById('adminAnalyticsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = {
+    metricName: e.target.aMetricName.value.trim(),
+    metricValue: parseFloat(e.target.aMetricValue.value),
+    recordedAt: e.target.aRecordedAt.value
+  };
+  
+  try {
+    await apiCall(`${baseUrl}/api/analytics`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    showOutput('adminOutput', '✅ Analytics data saved to database!');
+    e.target.reset();
+    
+    // This will now call the corrected function to refresh the list
+    loadAdminAnalyticsList(); 
+
+  } catch (err) {
+    showOutput('adminOutput', 'Error: ' + err.message);
+  }
+});
+
+// ========== TAB SWITCHING ==========
+function switchTab(tabName, prefix) {
+  document.querySelectorAll('.custom-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content-item').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(tabName).classList.add('active');
+  
+  if (tabName === 'sellerOrders') loadSellerOrders();
+  if (tabName === 'sellerAnalytics') loadSellerAnalytics();
+  if (tabName === 'adminOrders') loadAdminOrders();
+  if (tabName === 'adminUsers') loadAdminUsers();
+  if (tabName === 'adminProducts') loadAdminProducts();
+  if (tabName === 'adminReports') {
+    loadAdminAnalytics();
+    loadAdminAnalyticsList();
+  }
+}
+</script>
+</body>
+</html>
